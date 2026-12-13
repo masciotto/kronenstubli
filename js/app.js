@@ -50,6 +50,19 @@ function loadState() {
     APP.dailyNotes = saved.dailyNotes || [];
     APP.checks = saved.checks || { date: null, items: {} };
     APP.lang = saved.lang || saved.settings.lang || 'it';
+
+    // Migrazione seed: aggiunge i piatti/menu nuovi senza toccare le modifiche locali
+    const sv = saved.seedVersion || 1;
+    if (sv < SEED.version) {
+      const dishIds = new Set(APP.dishes.map((d) => d.id));
+      clone(SEED.dishes).forEach((d) => { if (!dishIds.has(d.id)) APP.dishes.push(d); });
+      const menuIds = new Set(APP.menus.map((m) => m.id));
+      clone(SEED.menus).forEach((m) => { if (!menuIds.has(m.id)) APP.menus.push(m); });
+      APP.seedVersion = SEED.version;
+      save();
+    } else {
+      APP.seedVersion = SEED.version;
+    }
   } else {
     APP.settings = clone(SEED.settings);
     APP.menus = clone(SEED.menus);
@@ -58,6 +71,7 @@ function loadState() {
     APP.dailyNotes = [];
     APP.checks = { date: null, items: {} };
     APP.lang = APP.settings.lang || 'it';
+    APP.seedVersion = SEED.version;
   }
 
   // I controlli giornalieri si azzerano ogni giorno
@@ -73,7 +87,7 @@ function save() {
   const payload = JSON.stringify({
     settings: APP.settings, menus: APP.menus, dishes: APP.dishes,
     generalNotes: APP.generalNotes, dailyNotes: APP.dailyNotes,
-    checks: APP.checks, lang: APP.lang,
+    checks: APP.checks, lang: APP.lang, seedVersion: APP.seedVersion || SEED.version,
   });
   try {
     localStorage.setItem(STORE_KEY, payload);

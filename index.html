@@ -56,6 +56,13 @@
     // Registrazione del service worker per la modalità offline (PWA)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+      // Ricarica automatica quando arriva un nuovo Service Worker (aggiornamenti)
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
     }
   </script>
 </body>

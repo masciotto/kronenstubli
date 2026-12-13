@@ -1,9 +1,10 @@
 /* ============================================================
    sw.js – Service Worker: cache offline per la PWA
-   Strategia: cache-first per gli asset statici, fallback offline.
+   - Rete-prima per HTML/JS/CSS (aggiornamenti subito disponibili)
+   - Cache-first per immagini, font, icone
    ============================================================ */
 
-const CACHE = 'kronenstubli-v2';
+const CACHE = 'kronenstubli-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -20,7 +21,6 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon.ico',
-  // foto dei piatti
   './img/dishes/m1-1-medaglione.webp',
   './img/dishes/m1-2-elixir.webp',
   './img/dishes/m1-3-baccala.webp',
@@ -33,7 +33,12 @@ const ASSETS = [
   './img/dishes/m2-5-salmerino.webp',
   './img/dishes/m2-6-agnello.webp',
   './img/dishes/m2-7-bigne.webp',
+  './img/dishes/m2-8-bottoni.webp',
+  './img/dishes/m2-9-tagliatelle.webp',
+  './img/dishes/m2-10-fregola.webp',
 ];
+
+const NETWORK_FIRST = /\.(html?|js|webmanifest)$|\/$|css\/styles\.css/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -49,15 +54,36 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((cached) => {
-      return cached || fetch(e.request).then((resp) => {
-        const copy = resp.clone();
-        if (resp.ok && new URL(e.request.url).origin === location.origin) {
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+
+  const networkFirst = NETWORK_FIRST.test(url.pathname) ||
+    e.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+
+  if (networkFirst) {
+    e.respondWith(
+      fetch(e.request).then((resp) => {
+        if (resp.ok) {
+          const copy = resp.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return resp;
-      }).catch(() => caches.match('./index.html'));
-    })
-  );
+      }).catch(() => caches.match(e.request, { ignoreSearch: true })
+        .then((cached) => cached || caches.match('./index.html')))
+    );
+  } else {
+    e.respondWith(
+      caches.match(e.request, { ignoreSearch: true }).then((cached) => {
+        return cached || fetch(e.request).then((resp) => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
+          return resp;
+        });
+      })
+    );
+  }
 });

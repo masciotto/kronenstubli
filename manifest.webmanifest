@@ -1,0 +1,17 @@
+{
+  "name": "Kronenstübli · Gestione Cucina",
+  "short_name": "Kronenstübli",
+  "description": "Gestione cucina del Kronenstübli: ricette, ingredienti, controlli giornalieri e note.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f2",
+  "theme_color": "#113c08",
+  "lang": "it",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

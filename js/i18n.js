@@ -6,7 +6,7 @@
 const I18N = {
   it: {
     'app.title': 'Kronenstübli',
-    'app.tagline': 'Gestione cucina · Alta cucina',
+    'app.tagline': 'Gestione cucina',
     'app.subtitle': 'Pontresina · Engadina',
 
     'nav.home': 'Menu',
@@ -175,7 +175,7 @@ const I18N = {
 
   de: {
     'app.title': 'Kronenstübli',
-    'app.tagline': 'Küchenmanagement · Haute Cuisine',
+    'app.tagline': 'Küchenmanagement',
     'app.subtitle': 'Pontresina · Engadin',
 
     'nav.home': 'Menü',
@@ -344,7 +344,7 @@ const I18N = {
 
   en: {
     'app.title': 'Kronenstübli',
-    'app.tagline': 'Kitchen management · Haute cuisine',
+    'app.tagline': 'Kitchen management',
     'app.subtitle': 'Pontresina · Engadin',
 
     'nav.home': 'Menu',

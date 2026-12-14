@@ -244,6 +244,10 @@ a { color: var(--green-2); }
 }
 .dish-hero h1 { margin: 0; color: #fff; }
 .dish-hero .subtitle { color: var(--gold-light); font-family: var(--font-head); font-style: italic; font-size: 1.05rem; }
+.dish-hero.no-photo { min-height: 200px; display: flex; align-items: flex-end; background: linear-gradient(135deg, var(--green) 0%, #0e3b2a 100%); }
+.dish-hero.no-photo .hero-caption { position: static; background: linear-gradient(transparent, rgba(17,60,8,.75)); }
+.dish-price { margin-top: .35rem; color: var(--gold); font-family: var(--font-head); font-weight: 700; font-size: 1rem; }
+.dish-card .body .dish-price { color: var(--gold); font-family: var(--font-head); font-size: .95rem; font-weight: 700; }
 
 .section-card {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);

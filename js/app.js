@@ -51,13 +51,22 @@ function loadState() {
     APP.checks = saved.checks || { date: null, items: {} };
     APP.lang = saved.lang || saved.settings.lang || 'it';
 
-    // Migrazione seed: aggiunge i piatti/menu nuovi senza toccare le modifiche locali
+    // Migrazione seed: aggiorna i piatti/menu ai nuovi dati seed
+    // (mantiene le note, i piatti creati dall'admin e le impostazioni)
     const sv = saved.seedVersion || 1;
     if (sv < SEED.version) {
-      const dishIds = new Set(APP.dishes.map((d) => d.id));
-      clone(SEED.dishes).forEach((d) => { if (!dishIds.has(d.id)) APP.dishes.push(d); });
-      const menuIds = new Set(APP.menus.map((m) => m.id));
-      clone(SEED.menus).forEach((m) => { if (!menuIds.has(m.id)) APP.menus.push(m); });
+      const seedDishes = clone(SEED.dishes);
+      const seedIds = new Set(seedDishes.map((d) => d.id));
+      const customDishes = APP.dishes.filter((d) => !seedIds.has(d.id));
+      APP.dishes = seedDishes.map((sd) => {
+        const old = APP.dishes.find((d) => d.id === sd.id);
+        if (old && old.notes && old.notes.length) sd.notes = old.notes;
+        return sd;
+      }).concat(customDishes);
+
+      const seedMenuIds = new Set(SEED.menus.map((m) => m.id));
+      APP.menus = clone(SEED.menus).concat(APP.menus.filter((m) => !seedMenuIds.has(m.id)));
+
       APP.seedVersion = SEED.version;
       save();
     } else {
@@ -349,13 +358,14 @@ function dishCard(dish) {
   return `
     <article class="dish-card">
       <button class="photo" data-open-dish="${dish.id}" aria-label="${esc(txt(dish.name))}">
-        <img src="${esc(dish.photo || '')}" alt="${esc(txt(dish.name))}" loading="lazy"
-             onerror="this.style.display='none'">
+        ${dish.photo ? `<img src="${esc(dish.photo)}" alt="${esc(txt(dish.name))}" loading="lazy"
+             onerror="this.style.display='none'">` : ''}
         ${badge}
       </button>
       <div class="body">
         <h3><a href="#/dish/${dish.id}" style="text-decoration:none;color:inherit">${esc(txt(dish.name))}</a></h3>
         <div class="subtitle">${esc(txt(dish.subtitle))}</div>
+        ${dish.price ? `<div class="dish-price">${esc(txt(dish.price))}</div>` : ''}
         <div class="mini-alerts">${alerts.join('')}</div>
         ${canEdit ? `<div class="row mt"><button class="btn btn-sm btn-outline" data-edit-dish="${dish.id}">✎ ${t('common.edit')}</button></div>` : ''}
       </div>
@@ -378,7 +388,7 @@ function viewHome() {
             <h2>${esc(txt(m.name))}</h2>
             <span class="count">${dishes.length} ${t('home.dishes')}</span>
           </div>
-          <span class="price">${m.price} CHF</span>
+          ${m.price != null ? `<span class="price">${m.price} CHF</span>` : ''}
         </div>
         <div class="dish-grid">${dishes.map(dishCard).join('') || `<p class="muted">${t('home.empty')}</p>`}</div>
       </section>`;
@@ -485,13 +495,14 @@ function viewDish(id) {
   }).join('');
 
   return `
-    <div class="dish-hero">
-      <img src="${esc(dish.photo || '')}" alt="${esc(txt(dish.name))}"
-           onerror="this.parentElement.classList.add('no-photo')">
+    <div class="dish-hero ${dish.photo ? '' : 'no-photo'}">
+      ${dish.photo ? `<img src="${esc(dish.photo)}" alt="${esc(txt(dish.name))}"
+           onerror="this.parentElement.classList.add('no-photo')">` : ''}
       <div class="hero-caption">
         <div class="subtitle">${esc(menu ? txt(menu.name) : '')}</div>
         <h1>${esc(txt(dish.name))}</h1>
         <div class="subtitle">${esc(txt(dish.subtitle))}</div>
+        ${dish.price ? `<div class="dish-price">${esc(txt(dish.price))}</div>` : ''}
       </div>
     </div>
 
@@ -749,8 +760,8 @@ function openDishEditor(dishId) {
     <div class="field">
       <label>${t('dish.photo')}</label>
       <div class="row">
-        <img src="${esc(dish.photo || '')}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px"
-             onerror="this.style.display='none'">
+        ${dish.photo ? `<img src="${esc(dish.photo)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px"
+             onerror="this.style.display='none'">` : '<span class="muted small">—</span>'}
         <label class="btn btn-outline btn-sm" style="cursor:pointer">
           📷 ${t('dish.uploadPhoto')}
           <input type="file" id="d-photo" accept="image/*" hidden>

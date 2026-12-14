@@ -4,7 +4,7 @@
    - Cache-first per immagini, font, icone
    ============================================================ */
 
-const CACHE = 'kronenstubli-v3';
+const CACHE = 'kronenstubli-v4';
 const ASSETS = [
   './',
   './index.html',

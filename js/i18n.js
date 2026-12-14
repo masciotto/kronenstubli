@@ -39,8 +39,8 @@ const I18N = {
     'login.hint': 'Accesso riservato alla direzione cucina.',
 
     'home.allMenus': 'Tutti i piatti',
-    'home.menu1': 'Menu Sapori / Indulgence',
-    'home.menu2': 'Menu Degustazione',
+    'home.menu1': 'Menu Sapori',
+    'home.menu2': 'Menu degustazione',
     'home.dishes': 'piatti',
     'home.empty': 'Nessun piatto disponibile.',
     'home.alerts': 'Stato ingredienti',
@@ -208,8 +208,8 @@ const I18N = {
     'login.hint': 'Zugang nur für die Küchenleitung.',
 
     'home.allMenus': 'Alle Gerichte',
-    'home.menu1': 'Menu Sapori / Indulgence',
-    'home.menu2': 'Menu Degustation',
+    'home.menu1': 'Menu Sapori',
+    'home.menu2': 'Menu degustazione',
     'home.dishes': 'Gerichte',
     'home.empty': 'Keine Gerichte verfügbar.',
     'home.alerts': 'Zutaten-Status',
@@ -377,8 +377,8 @@ const I18N = {
     'login.hint': 'Access restricted to the kitchen direction.',
 
     'home.allMenus': 'All dishes',
-    'home.menu1': 'Menu Sapori / Indulgence',
-    'home.menu2': 'Menu Degustation',
+    'home.menu1': 'Menu Sapori',
+    'home.menu2': 'Menu degustazione',
     'home.dishes': 'dishes',
     'home.empty': 'No dishes available.',
     'home.alerts': 'Ingredient status',

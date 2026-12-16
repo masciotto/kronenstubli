@@ -10,14 +10,14 @@ const L = (it, de, en) => ({ it, de, en });
 
 /** Crea un ingrediente con lavorazione, cottura e impiattamento. */
 const ING = (id, name, prep, cook, plate, qty, unit, expiry) => ({
-  id, name, prep, cook, plating: plate, qty, unit, expiry: expiry || null,
+  id, name, prep, cook, plating: plate, qty, unit, expiry: expiry || null, photo: null,
 });
 
 /** Crea un controllo giornaliero. */
 const CHK = (it, de, en) => ({ id: 'c' + Math.random().toString(36).slice(2, 9), label: L(it, de, en) });
 
 const SEED = {
-  version: 3,
+  version: 4,
 
   settings: {
     adminUser: 'chef',
@@ -1035,7 +1035,7 @@ const SEED = {
       id: 'm3-2',
       menu: 'menu3',
       order: 5,
-      photo: '',
+      photo: 'img/dishes/m3-2-tagliolini-tartufo.webp',
       name: L('Tagliolini al tartufo bianco d’Alba', 'Tagliolini mit weissem Alba-Trüffel', 'Tagliolini with white Alba truffle'),
       subtitle: L('Pasta fresca fatta in casa / tartufo bianco d’Alba 28 CHF/g', 'Hausgemachte Pasta / weißer Alba-Trüffel 28 CHF/g', 'Homemade pasta / white Alba truffle 28 CHF/g'),
       price: L('34 | 46 CHF · tartufo 28 CHF/g', '34 | 46 CHF · Trüffel 28 CHF/g', '34 | 46 CHF · truffle 28 CHF/g'),

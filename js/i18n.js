@@ -30,6 +30,15 @@ const I18N = {
     'edit.on': 'Attiva',
     'edit.off': 'Disattiva',
 
+    'admin.title': 'Sezione Admin',
+    'admin.lead': 'Gestisci le foto dei piatti: carica, sostituisci o rimuovi.',
+    'admin.open': 'Apri piatto',
+    'admin.restricted': 'Sezione riservata all’amministratore',
+    'admin.enter': 'Accedi come admin',
+    'admin.photos': 'Foto dei piatti',
+    'admin.photoDeleteConfirm': 'Rimuovere questa foto?',
+
+
     'login.title': 'Accesso Amministratore',
     'login.username': 'Username',
     'login.password': 'Password',
@@ -87,6 +96,9 @@ const I18N = {
     'ing.toOrder': 'Da ordinare',
     'ing.noExpiry': '—',
     'ing.expired': 'Scaduto',
+    'ing.photo': 'Foto ingrediente',
+    'ing.uploadPhoto': 'Carica foto',
+    'ing.photoHint': 'Aggiungi una foto per riconoscere subito l’ingrediente.',
 
     'order.title': 'Lista della spesa',
     'order.onlyCritical': 'Solo scorte critiche e in esaurimento',
@@ -132,6 +144,7 @@ const I18N = {
     'settings.passwordChanged': 'Password aggiornata.',
     'settings.pinSaved': 'PIN aggiornato.',
     'settings.theme': 'Tema',
+    'settings.admin': 'Sezione Admin',
     'settings.about': 'Applicazione PWA per la gestione della cucina del Kronenstübli. I dati sono salvati localmente su questo dispositivo.',
 
     'auth.pinTitle': 'Accesso Staff',
@@ -199,6 +212,15 @@ const I18N = {
     'edit.on': 'Aktiv',
     'edit.off': 'Aus',
 
+    'admin.title': 'Admin-Bereich',
+    'admin.lead': 'Gerichtefotos verwalten: hochladen, ersetzen oder entfernen.',
+    'admin.open': 'Gericht öffnen',
+    'admin.restricted': 'Bereich nur für Administratoren',
+    'admin.enter': 'Als Admin anmelden',
+    'admin.photos': 'Gerichtefotos',
+    'admin.photoDeleteConfirm': 'Dieses Foto entfernen?',
+
+
     'login.title': 'Admin-Anmeldung',
     'login.username': 'Benutzername',
     'login.password': 'Passwort',
@@ -256,6 +278,9 @@ const I18N = {
     'ing.toOrder': 'Nachbestellen',
     'ing.noExpiry': '—',
     'ing.expired': 'Abgelaufen',
+    'ing.photo': 'Zutatenfoto',
+    'ing.uploadPhoto': 'Foto hochladen',
+    'ing.photoHint': 'Füge ein Foto hinzu, um die Zutat sofort zu erkennen.',
 
     'order.title': 'Einkaufsliste',
     'order.onlyCritical': 'Nur kritische und knappe Bestände',
@@ -301,6 +326,7 @@ const I18N = {
     'settings.passwordChanged': 'Passwort aktualisiert.',
     'settings.pinSaved': 'PIN aktualisiert.',
     'settings.theme': 'Design',
+    'settings.admin': 'Admin-Bereich',
     'settings.about': 'PWA zur Verwaltung der Küche im Kronenstübli. Die Daten werden lokal auf diesem Gerät gespeichert.',
 
     'auth.pinTitle': 'Personal-Zugang',
@@ -368,6 +394,15 @@ const I18N = {
     'edit.on': 'On',
     'edit.off': 'Off',
 
+    'admin.title': 'Admin section',
+    'admin.lead': 'Manage dish photos: upload, replace or remove.',
+    'admin.open': 'Open dish',
+    'admin.restricted': 'Section restricted to administrators',
+    'admin.enter': 'Sign in as admin',
+    'admin.photos': 'Dish photos',
+    'admin.photoDeleteConfirm': 'Remove this photo?',
+
+
     'login.title': 'Administrator login',
     'login.username': 'Username',
     'login.password': 'Password',
@@ -425,6 +460,9 @@ const I18N = {
     'ing.toOrder': 'To order',
     'ing.noExpiry': '—',
     'ing.expired': 'Expired',
+    'ing.photo': 'Ingredient photo',
+    'ing.uploadPhoto': 'Upload photo',
+    'ing.photoHint': 'Add a photo to recognise the ingredient at a glance.',
 
     'order.title': 'Shopping list',
     'order.onlyCritical': 'Critical and low stock only',
@@ -470,6 +508,7 @@ const I18N = {
     'settings.passwordChanged': 'Password updated.',
     'settings.pinSaved': 'PIN updated.',
     'settings.theme': 'Theme',
+    'settings.admin': 'Admin section',
     'settings.about': 'PWA for managing the Kronenstübli kitchen. Data is stored locally on this device.',
 
     'auth.pinTitle': 'Staff access',

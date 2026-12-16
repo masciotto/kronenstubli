@@ -4,7 +4,7 @@
    - Cache-first per immagini, font, icone
    ============================================================ */
 
-const CACHE = 'kronenstubli-v4';
+const CACHE = 'kronenstubli-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const ASSETS = [
   './img/dishes/m2-8-bottoni.webp',
   './img/dishes/m2-9-tagliatelle.webp',
   './img/dishes/m2-10-fregola.webp',
+  './img/dishes/m3-2-tagliolini-tartufo.webp',
 ];
 
 const NETWORK_FIRST = /\.(html?|js|webmanifest)$|\/$|css\/styles\.css/;

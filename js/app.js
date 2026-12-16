@@ -288,6 +288,7 @@ function renderChrome() {
   banner.innerHTML = (APP.role === 'admin' && APP.editMode)
     ? `<div class="edit-banner">✎ ${t('edit.banner')}
          <button class="btn" id="banner-add-dish">＋ ${t('dish.add')}</button>
+         <a class="btn" href="#/admin" style="text-decoration:none">📷 ${t('admin.photos')}</a>
        </div>` : '';
   const addDish = document.getElementById('banner-add-dish');
   if (addDish) addDish.addEventListener('click', () => openDishEditor(null));
@@ -299,11 +300,14 @@ function renderChrome() {
     { href: '#/notes', ico: '📝', label: t('nav.notes') },
     { href: '#/settings', ico: '⚙️', label: t('nav.settings') },
   ];
-  const active = '#' + (APP.route.name === 'home' ? '/' :
-    APP.route.name === 'dish' || APP.route.name === 'ing' ? '/' :
-    '/' + APP.route.name);
+  const TAB_OF = {
+    home: '#/', dish: '#/', ing: '#/',
+    order: '#/order', notes: '#/notes',
+    settings: '#/settings', admin: '#/settings',
+  };
+  const active = TAB_OF[APP.route.name] || '#/';
   document.getElementById('tabbar').innerHTML = tabs.map((tb) =>
-    `<a href="${tb.href}" class="${tb.href === active || (active === '#/dish' && tb.href === '#/') ? 'active' : ''}">
+    `<a href="${tb.href}" class="${tb.href === active ? 'active' : ''}">
        <span class="ico">${tb.ico}</span><span>${esc(tb.label)}</span></a>`).join('');
 }
 
@@ -317,7 +321,7 @@ function parseRoute() {
   if (!parts.length) return { name: 'home', params: {} };
   if (parts[0] === 'dish') return { name: 'dish', params: { id: parts[1] } };
   if (parts[0] === 'ing') return { name: 'ing', params: { dish: parts[1], ing: parts[2] } };
-  if (['order', 'notes', 'settings'].includes(parts[0])) return { name: parts[0], params: {} };
+  if (['order', 'notes', 'settings', 'admin'].includes(parts[0])) return { name: parts[0], params: {} };
   return { name: 'home', params: {} };
 }
 
@@ -331,6 +335,7 @@ function render() {
     case 'order': main.innerHTML = viewOrder(); afterOrder(); break;
     case 'notes': main.innerHTML = viewNotes(); afterNotes(); break;
     case 'settings': main.innerHTML = viewSettings(); afterSettings(); break;
+    case 'admin': main.innerHTML = viewAdmin(); afterAdmin(); break;
     default: main.innerHTML = viewHome(); afterHome();
   }
   window.scrollTo(0, 0);
@@ -439,6 +444,10 @@ function ingRow(dish, ing) {
   const checked = !!APP.checks.items['ing:' + dish.id + ':' + ing.id];
   const late = isExpired(ing.expiry);
   const statusLabel = statusText(st, late);
+  const canEdit = APP.role === 'admin' && APP.editMode;
+  const thumb = ing.photo
+    ? `<span class="ing-thumb"><img src="${esc(ing.photo)}" alt=""></span>`
+    : (canEdit ? `<span class="ing-thumb empty">📷</span>` : '');
   return `
     <li class="ing-row ${st} ${checked ? 'checked' : ''}">
       <button class="ing-check" data-toggle-ing="${ing.id}" aria-label="${t('ing.checked')}"
@@ -446,7 +455,7 @@ function ingRow(dish, ing) {
         <span class="box">✓</span>
       </button>
       <button class="ing-main" data-open-ing="${ing.id}">
-        <span class="ing-name">${esc(txt(ing.name))}</span>
+        <span class="ing-name">${thumb}${esc(txt(ing.name))}</span>
         <span class="ing-meta">
           <span class="ing-qty">${ing.qty}</span>
           <span class="ing-unit">${esc(ing.unit)}</span>
@@ -634,6 +643,28 @@ function viewIngredient(dishId, ingId) {
       <p class="lead">${t('dish.prepFor')}: ${esc(txt(dish.name))}</p>
     </div>
 
+    <section class="section-card">
+      <h2>📷 ${t('ing.photo')}</h2>
+      <div class="ing-photo-box">
+        ${ing.photo
+          ? `<img class="ing-photo" src="${esc(ing.photo)}" alt="${esc(txt(ing.name))}"
+               onerror="this.style.display='none'">`
+          : `<span class="ing-photo empty">📷</span>`}
+        <div class="ing-photo-side">
+          ${ing.photo ? '' : `<p class="muted small">${t('ing.photoHint')}</p>`}
+          <div class="row">
+            ${canEdit ? `
+              <label class="btn btn-outline btn-sm" style="cursor:pointer">
+                📷 ${t('ing.uploadPhoto')}
+                <input type="file" id="ing-photo-input" accept="image/*" hidden>
+              </label>` : ''}
+            ${canEdit && ing.photo ? `<button class="btn btn-ghost btn-sm" id="ing-photo-del">${t('common.remove')}</button>` : ''}
+            ${!ing.photo && !canEdit ? `<span class="muted small">${t('dish.noPhoto')}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </section>
+
     ${canStaff ? `<button class="btn btn-primary btn-block mb" id="btn-edit-qty">✏️ ${t('ing.qty')}</button>` : ''}
 
     <div class="ing-detail-grid">
@@ -668,6 +699,23 @@ function afterIngredient() {
   if (eq) eq.addEventListener('click', () => openQtyEditor(dish, ing.id));
   const ee = document.getElementById('btn-edit-ing');
   if (ee) ee.addEventListener('click', () => openIngredientEditor(dish, ing.id));
+
+  // Foto ingrediente (solo admin in modalità modifica)
+  const photoInput = document.getElementById('ing-photo-input');
+  if (photoInput) photoInput.addEventListener('change', async () => {
+    if (!photoInput.files[0]) return;
+    try {
+      ing.photo = await compressImage(photoInput.files[0], 600);
+      save(); render(); toast(t('common.savedToast'));
+    } catch (e) { toast('Error', true); }
+  });
+  const photoDel = document.getElementById('ing-photo-del');
+  if (photoDel) photoDel.addEventListener('click', () =>
+    confirmModal(t('ing.removeConfirm'), () => {
+      ing.photo = '';
+      save(); render(); toast(t('common.savedToast'));
+    }));
+
   const de = document.getElementById('btn-del-ing');
   if (de) de.addEventListener('click', () => confirmModal(t('ing.removeConfirm'), () => {
     dish.ingredients = dish.ingredients.filter((i) => i.id !== ing.id);
@@ -901,7 +949,8 @@ function openIngredientEditor(dish, ingId) {
 }
 
 /** Comprime l'immagine caricata dall'amministratore (max 900px, WebP). */
-function compressImage(file) {
+function compressImage(file, maxDim) {
+  const max = maxDim || 900;
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -909,7 +958,6 @@ function compressImage(file) {
       const img = new Image();
       img.onerror = reject;
       img.onload = () => {
-        const max = 900;
         const scale = Math.min(1, max / Math.max(img.width, img.height));
         const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
         const canvas = document.createElement('canvas');
@@ -1006,6 +1054,97 @@ function downloadBlob(blob, filename) {
 }
 
 /* ============================================================
+   11b. VISTA – SEZIONE ADMIN (gestione foto piatti)
+   ============================================================ */
+
+/** Quanti piatti del menu hanno una foto. */
+function menuPhotoCount(menuId) {
+  return APP.dishes.filter((d) => d.menu === menuId && d.photo).length;
+}
+
+function adminPhotoCard(dish) {
+  return `
+    <article class="admin-card">
+      <div class="admin-thumb">
+        ${dish.photo
+          ? `<img src="${esc(dish.photo)}" alt="${esc(txt(dish.name))}"
+               onerror="this.style.display='none'">`
+          : `<span class="placeholder">🍽️</span>`}
+      </div>
+      <div class="admin-body">
+        <h3>${esc(txt(dish.name))}</h3>
+        <div class="row" style="gap:.35rem">
+          <label class="btn btn-outline btn-sm" style="cursor:pointer">
+            📷 ${t('dish.replacePhoto')}
+            <input type="file" accept="image/*" data-photo-for="${dish.id}" hidden>
+          </label>
+          ${dish.photo ? `<button class="btn btn-ghost btn-sm" data-photo-del="${dish.id}"
+               title="${t('common.remove')}">🗑️</button>` : ''}
+          <a class="btn btn-ghost btn-sm" href="#/dish/${dish.id}" title="${t('admin.open')}">›</a>
+        </div>
+      </div>
+    </article>`;
+}
+
+function viewAdmin() {
+  if (APP.role !== 'admin') {
+    return `
+      <div class="page-head">
+        <h1>🔒 ${t('admin.restricted')}</h1>
+        <p class="lead">${t('login.hint')}</p>
+      </div>
+      <button class="btn btn-primary" id="admin-login">🔑 ${t('admin.enter')}</button>`;
+  }
+
+  const sections = APP.menus.map((m) => {
+    const dishes = APP.dishes.filter((d) => d.menu === m.id)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+    if (!dishes.length) return '';
+    return `
+      <section class="section-card">
+        <h2>📷 ${esc(txt(m.name))} <span class="badge-soft">${menuPhotoCount(m.id)}/${dishes.length}</span></h2>
+        <div class="admin-grid">${dishes.map(adminPhotoCard).join('')}</div>
+      </section>`;
+  }).join('');
+
+  return `
+    <div class="page-head">
+      <h1>👨‍🍳 ${t('admin.title')}</h1>
+      <p class="lead">${t('admin.lead')}</p>
+    </div>
+    ${sections}
+    <div class="row mt">
+      <a class="back-link" href="#/settings">‹ ${t('nav.settings')}</a>
+    </div>`;
+}
+
+function afterAdmin() {
+  const login = document.getElementById('admin-login');
+  if (login) login.addEventListener('click', openLogin);
+  if (APP.role !== 'admin') return;
+
+  document.querySelectorAll('[data-photo-for]').forEach((input) =>
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+      const dish = APP.dishes.find((d) => d.id === input.dataset.photoFor);
+      if (!dish) return;
+      try {
+        dish.photo = await compressImage(file);
+        save(); render(); toast(t('common.savedToast'));
+      } catch (e) { toast('Error', true); }
+    }));
+
+  document.querySelectorAll('[data-photo-del]').forEach((b) =>
+    b.addEventListener('click', () => confirmModal(t('admin.photoDeleteConfirm'), () => {
+      const dish = APP.dishes.find((d) => d.id === b.dataset.photoDel);
+      if (!dish) return;
+      dish.photo = '';
+      save(); render(); toast(t('common.savedToast'));
+    })));
+}
+
+/* ============================================================
    12. VISTA – NOTE (generali e del giorno)
    ============================================================ */
 
@@ -1086,6 +1225,13 @@ function viewSettings() {
           </button>`).join('')}
       </div>
     </section>
+
+    ${isAdmin ? `
+    <section class="section-card">
+      <h2>👨‍🍳 ${t('settings.admin')}</h2>
+      <p class="lead">${t('admin.lead')}</p>
+      <a class="btn btn-primary" href="#/admin">📷 ${t('admin.title')}</a>
+    </section>` : ''}
 
     ${isAdmin ? `
     <section class="section-card">
